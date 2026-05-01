@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;Work/src/main/webapp/api_salary_month.jsp&apos; to &apos;api_salary.jsp&apos;" description="Rename resource &apos;api_salary_month.jsp&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/main/webapp/api_salary_month.jsp" name="api_salary.jsp" stamp="1767157674459" updateReferences="true"/>
+</session>

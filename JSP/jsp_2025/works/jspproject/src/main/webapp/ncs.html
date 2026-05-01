@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCS기반 LOAM 시스템</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- 기본 스타일 --- */
+        body {
+            font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* --- 전체 레이아웃 --- */
+        .main-wrapper {
+            display: flex;
+            width: 100%;
+            min-height: 100vh; 
+        }
+
+        /* --- 좌측 사이드바 --- */
+        .sidebar {
+            width: 230px;
+            flex-shrink: 0; 
+            background-color: #fff;
+            border-right: 1px solid #ddd; 
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto; 
+        }
+
+        /* 로고 영역 */
+        .sidebar-logo-area {
+            width: 100%;
+            padding: 25px 0 20px 0;
+            text-align: center;
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-logo-area img {
+            max-width: 75%;
+            height: auto;
+            margin-bottom: 5px;
+        }
+
+        /* 시스템 이름 텍스트 */
+        .sidebar-system-name {
+            font-size: 21px;
+            font-weight: 900;
+            color: #333;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+
+        /* 사이드바 메뉴 컨테이너 */
+        .sidebar-menu-container { width: 100%; padding: 0; }
+
+        /* ★수정된 부분: 수업관리 헤더 (파란색 배경, 기호 삭제)★ */
+        .sidebar-header {
+            width: 100%;
+            height: 50px; /* 높이 고정 */
+            
+            /* 파란색 그라데이션 배경 적용 */
+            background: linear-gradient(to bottom, #8ea1bf 0%, #7085a5 100%);
+            
+            color: #fff; /* 흰색 글씨 */
+            font-size: 18px; 
+            font-weight: 700; /* 굵게 */
+            
+            /* 중앙 정렬 */
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            
+            /* 텍스트 그림자 및 상단 테두리 포인트 */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            border-top: 2px solid #4b648a; 
+            border-bottom: none;
+        }
+
+        /* 메뉴 리스트 */
+        .sidebar-menu-list { list-style: none; padding: 0; margin: 0; }
+        .sidebar-item {
+            display: block; padding: 12px 20px;
+            text-decoration: none; color: #555; font-size: 14px;
+            border-bottom: 1px solid #f5f5f5; transition: all 0.2s;
+        }
+        .sidebar-item:hover { background-color: #f0f0f0; color: #333; padding-left: 25px; }
+        .sidebar-item.active {
+            background-color: #4b648a; color: #fff; font-weight: bold; border-bottom: none;
+        }
+
+        /* --- 우측 본문 컨텐츠 --- */
+        .container { flex: 1; padding: 0; }
+        .content-top-area { width: 100%; background-color: #fff; margin-bottom: 30px; }
+        .user-info-bar {
+            display: flex; justify-content: flex-end; align-items: center;
+            padding: 10px 30px; gap: 20px; font-size: 12px;
+            color: #555; font-weight: bold; border-bottom: 1px solid #eee;
+        }
+        .user-info-bar i { margin-right: 5px; color: #666; font-size: 1.1em; }
+        .logout-btn { cursor: pointer; display: flex; align-items: center; }
+        .local-nav-bar { width: 100%; background-color: #7d93b4; display: flex; height: 45px; }
+        .local-nav-list { list-style: none; padding: 0; margin: 0; display: flex; height: 100%; width: 100%; }
+        .local-nav-item {
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 15px; color: #fff; text-decoration: none;
+            font-size: 13px; font-weight: bold; height: 100%;
+            border-right: 1px solid rgba(255,255,255,0.3); flex-grow: 1; text-align: center;
+        }
+        .local-nav-item.active { background-color: #4b648a; }
+
+        /* --- 보고서 내용 스타일 --- */
+        .report-content {
+            padding: 0 40px 50px 40px; 
+        }
+
+        /* 제목 스타일 (파란색, 기호 없음) */
+        h2 {
+            font-size: 24px;
+            color: #2d6dae; 
+            margin: 0 0 25px 0;
+            padding-left: 0;
+            border-left: none;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h3 {
+            font-size: 15px; margin-top: 35px; margin-bottom: 10px;
+            border-bottom: 2px solid #333; padding-bottom: 5px;
+            color: #333; font-weight: 700;
+        }
+
+        /* 테이블 스타일 (깔끔한 가로선) */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #444;
+            border-top: 2px solid #4b648a; 
+        }
+        
+        th, td {
+            border: none; 
+            border-bottom: 1px solid #e0e0e0; 
+            padding: 8px 10px;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f5f9fc; 
+            font-weight: 700;
+            text-align: center;
+            color: #333;
+            width: 160px;
+        }
+
+        td {
+            text-align: left;
+            padding-left: 15px;
+        }
+
+        .center-text { text-align: center; }
+        
+        .score-row td {
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+            background-color: #fafafa;
+        }
+
+        .result-blue { color: #0056b3; font-weight: 700; }
+        .criteria-desc { text-align: left; padding: 10px 15px; line-height: 1.6; }
+        .no-border-bottom { border-bottom: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-logo-area">
+                <img src="logo.png" alt="두원공과대학교 로고">
+            </div>
+            
+            <div class="sidebar-menu-container">
+                <div class="sidebar-header">
+                    수업관리
+                </div>
+            </div>
+        </aside>
+
+        <div class="container">
+            <div class="content-top-area">
+                <div class="user-info-bar">
+                    <div class="user-name"><i class="fa-solid fa-user"></i> <span>박민재님</span></div>
+                    <div class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> <span>로그아웃</span></div>
+                </div>
+                <nav class="local-nav-bar">
+                    <div class="local-nav-list">
+                        <a href="#" class="local-nav-item active">나의 교육과정</a>
+                        <a href="#" class="local-nav-item">설문참여</a>
+                        <a href="#" class="local-nav-item">핵심역량평가 응시하기</a>
+                        <a href="#" class="local-nav-item">핵심역량평가 결과보기</a>
+                        <a href="#" class="local-nav-item">기초학습능력평가 응시하기</a>
+                        <a href="#" class="local-nav-item">DW핵심역량인증서발급</a>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="report-content">
+                <h2>평가결과보고서</h2>
+
+                <h3>교과목 정보</h3>
+                <table>
+                    <tr>
+                        <th>교과목명</th>
+                        <td colspan="3">ASP.NET프로그래밍</td>
+                    </tr>
+                    <tr>
+                        <th>학년/학기(강좌번호)</th>
+                        <td colspan="3">2학년 / 1학기 (4309)</td>
+                    </tr>
+                    <tr>
+                        <th>이수구분</th>
+                        <td>전선</td>
+                        <th>담당교수</th>
+                        <td>현승엽</td>
+                    </tr>
+                    <tr>
+                        <th>이수시간(실습)</th>
+                        <td>3(2)</td>
+                        <th>학점</th>
+                        <td>3</td>
+                    </tr>
+                </table>
+
+                <h3>평가내용</h3>
+                <table>
+                    <tr>
+                        <th>담당교수</th>
+                        <td>현승엽</td>
+                        <th>교과목명</th>
+                        <td>ASP.NET프로그래밍</td>
+                    </tr>
+                    <tr>
+                        <th>학번</th>
+                        <td>42025013</td>
+                        <th rowspan="2">능력단위명<br>(능력단위코드)</th>
+                        <td rowspan="2"></td>
+                    </tr>
+                    <tr>
+                        <th>이름</th>
+                        <td>박민재</td>
+                    </tr>
+                </table>
+
+                <table>
+                    <tr>
+                        <th>재수강여부</th>
+                        <th>출석<br>확인점</th>
+                        <th>점수</th>
+                        <th>출석</th>
+                        <th>총점</th>
+                        <th>등급</th>
+                    </tr>
+                    <tr class="score-row">
+                        <td></td>
+                        <td></td>
+                        <td>75</td>
+                        <td>20</td>
+                        <td>95</td>
+                        <td>A+</td>
+                    </tr>
+                </table>
+
+                <table style="margin-top: 20px;">
+                    <tr>
+                        <th colspan="4" class="no-border-bottom" style="background-color: #f5f9fc;">교과목 성취수준 판정</th>
+                    </tr>
+                    <tr>
+                        <th>판정결과</th>
+                        <th>성취수준</th>
+                        <td class="center-text" style="font-weight: 700;">5</td>
+                        <th>성취결과</th>
+                        <td class="center-text result-blue">충족</td>
+                    </tr>
+                </table>
+
+                <h3>판정기준</h3>
+                <table class="criteria-table">
+                    <tr>
+                        <th width="15%">성취<br>수준</th>
+                        <th>수행정도</th>
+                        <th width="15%">평가점수</th>
+                    </tr>
+                    <tr>
+                        <td class="center-text" style="font-weight: 700;">5</td>
+                        <td class="criteria-desc">해당 지식과 기술을 확실하게 습득하며 직무수행에 필요한 기초적 사고력과 문제 해결력을 토대로 주도적으로 완벽한 작업을 수행할 수 있다.</td>
+                        <td class="center-text">90~100</td>
+                    </tr>
+                    <tr>
+                        <td class="center-text" style="font-weight: 700;">4</td>
+                        <td class="criteria-desc">해당 지식과 기술을 습득하여 직무수행에 필요한 기술적 사고력과 문제 해결력을 토대로 작업을 수행할 수 있다.</td>
+                        <td class="center-text">80~89</td>
+                    </tr>
+                    <tr>
+                        <td class="center-text" style="font-weight: 700;">3</td>
+                        <td class="criteria-desc">해당 지식과 기술을 대부분 습득하며 직무수행에 필요한 지식과 기술을 가지고 대부분의 작업을 수행할 수 있다.</td>
+                        <td class="center-text">70~79</td>
+                    </tr>
+                    <tr>
+                        <td class="center-text" style="font-weight: 700;">2</td>
+                        <td class="criteria-desc">해당 지식과 기술을 부분적으로 습득하여 직무수행에 필요한 지식과 기술을 가지고 타인과 공동으로 작업을 수행할 수 있다.</td>
+                        <td class="center-text">60~69</td>
+                    </tr>
+                    <tr>
+                        <td class="center-text" style="font-weight: 700;">1</td>
+                        <td class="criteria-desc">해당 지식과 기술을 습득하는데 부족함이 있어 타인의 도움을 받아야만 작업을 수행할 수 있다.</td>
+                        <td class="center-text">59 이하</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

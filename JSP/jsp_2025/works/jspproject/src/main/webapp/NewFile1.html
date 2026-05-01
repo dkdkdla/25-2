@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCS기반 LOAM 시스템 - 수업관리</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 기본 스타일 --- */
+        body {
+            font-family: 'Malgun Gothic', 'Dotum', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            color: #333;
+            overflow-x: auto; 
+        }
+
+        /* --- 헤더 영역 --- */
+        .header-wrapper {
+            width: 100%;
+            background-color: #fff;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            max-width: 100%; 
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logo-section img {
+            height: 45px; 
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 13px;
+            color: #444;
+            font-weight: bold;
+        }
+
+        .user-info i, .logout-link i {
+            margin-right: 5px;
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .logout-link {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- 메뉴바 --- */
+        .nav-bar {
+            background-color: #7d93b4; 
+            width: 100%;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            min-width: 1200px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            height: 100%;
+            /* 중앙 정렬을 위한 패딩 계산 (화면 중앙 - 600px) */
+            padding-left: calc(50% - 600px); 
+        }
+
+        @media (max-width: 1240px) {
+            .nav-menu { padding-left: 20px; }
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 30px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            height: 100%;
+            border-right: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .nav-link.active {
+            background-color: #4b648a; 
+        }
+
+        /* --- 메인 레이아웃 (분리형) --- */
+        .main-wrapper {
+            display: flex;
+            width: 1200px; 
+            margin: 0 auto; 
+            margin-top: 50px; /* 헤더와 간격 */
+            align-items: flex-start;
+        }
+
+        /* --- 사이드바 --- */
+        .sidebar {
+            width: 210px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title-box {
+            width: 100%;
+            height: 55px;
+            background: linear-gradient(to bottom, #8ea1bf 0%, #7085a5 100%);
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            border-top: 2px solid #4b648a; 
+        }
+
+        /* --- 본문 컨텐츠 (리스트 화면용 스타일) --- */
+        .container {
+            flex: 1;
+            padding-left: 40px; 
+            padding-top: 0;
+        }
+
+        /* 제목 영역 (타이틀 + Select 박스) */
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end; /* 바닥 기준 정렬 */
+            border-bottom: 2px solid #333; /* 제목 아래 검은 줄 */
+            padding-bottom: 10px;
+            margin-bottom: 0;
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #333;
+            margin: 0;
+            padding-left: 15px;
+            border-left: 6px solid #2d6dae; 
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        /* 연도/학기 선택 박스 */
+        .select-group select {
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            font-family: 'Malgun Gothic', sans-serif;
+            font-size: 13px;
+        }
+
+        /* 리스트 테이블 스타일 */
+        .list-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 0; /* content-header와 붙이기 위해 */
+        }
+
+        .list-table th {
+            background-color: #f7f7f7;
+            border-bottom: 1px solid #ccc;
+            padding: 12px 0;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+        }
+
+        .list-table td {
+            padding: 10px 0;
+            text-align: center;
+            border-bottom: 1px solid #eee; /* 연한 회색 줄 */
+            color: #555;
+        }
+
+        /* 열람 버튼 스타일 */
+        .btn-view {
+            display: inline-block;
+            padding: 3px 10px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            color: #555;
+            text-decoration: none;
+            font-size: 12px;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        
+        .btn-view:hover {
+            background-color: #f0f0f0;
+            border-color: #999;
+        }
+
+        /* 페이지네이션 (하단 페이지 넘기기) */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            color: #555;
+            text-decoration: none;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            font-weight: bold;
+            color: #333;
+            border-color: #ccc;
+        }
+
+        .page-btn:hover {
+            background-color: #f9f9f9;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header-wrapper">
+        <div class="header-top">
+            <div class="logo-section">
+                <img src="logo.png" alt="두원공과대학교">
+            </div>
+            <div class="user-section">
+                <div class="user-info">
+                    <i class="fa-solid fa-user"></i>
+                    <span>박민재님</span>
+                </div>
+                <div class="logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>로그아웃</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-bar">
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active">나의 교육과정</a></li>
+                <li><a href="#" class="nav-link">설문참여</a></li>
+                <li><a href="#" class="nav-link">핵심역량평가 응시하기</a></li>
+                <li><a href="#" class="nav-link">핵심역량평가 결과보기</a></li>
+                <li><a href="#" class="nav-link">기초학습능력평가 응시하기</a></li>
+                <li><a href="#" class="nav-link">DW핵심역량인증서발급</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="main-wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-title-box">
+                수업관리
+            </div>
+        </aside>
+
+        <div class="container">
+            
+            <div class="content-header">
+                <h2>수업관리</h2>
+                <div class="select-group">
+                    <select>
+                        <option>2025년도</option>
+                    </select>
+                    <select>
+                        <option>2학기</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="list-table">
+                <colgroup>
+                    <col width="5%">
+                    <col width="8%">
+                    <col width="8%">
+                    <col width="*"> <col width="10%">
+                    <col width="10%">
+                    <col width="10%">
+                    <col width="10%">
+                    <col width="12%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>년도</th>
+                        <th>학기</th>
+                        <th>교과목명</th>
+                        <th>교과목프로파일</th>
+                        <th>강의계획서</th>
+                        <th>평가계획서</th>
+                        <th>진단평가</th>
+                        <th>평가결과보고서</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>5</td>
+                        <td>2025</td>
+                        <td>2학기</td>
+                        <td>머신러닝</td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>2025</td>
+                        <td>2학기</td>
+                        <td>정보통신개론</td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>2025</td>
+                        <td>2학기</td>
+                        <td>Android프로그래밍</td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>2025</td>
+                        <td>2학기</td>
+                        <td>IoT네트워크및응용</td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>2025</td>
+                        <td>2학기</td>
+                        <td>JSP</td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                        <td></td>
+                        <td><a href="#" class="btn-view">열람</a></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="pagination">
+                <a href="#" class="page-btn"><i class="fa-solid fa-backward-step"></i></a>
+                <a href="#" class="page-btn"><i class="fa-solid fa-caret-left"></i></a>
+                <a href="#" class="page-btn active">1</a>
+                <a href="#" class="page-btn"><i class="fa-solid fa-caret-right"></i></a>
+                <a href="#" class="page-btn"><i class="fa-solid fa-forward-step"></i></a>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

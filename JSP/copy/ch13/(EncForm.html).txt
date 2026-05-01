@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+	<div align="center">
+		<h2>한글 인코딩 실습(EncForm.html)</h2>
+		<hr>
+		<form method=post action=Result.jsp>
+			<input type="text" name="title">
+			<input type="submit" value="확인">
+		</form>
+	</div>
+</body>
+</html>

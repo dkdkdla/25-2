@@ -1,0 +1,9 @@
+127.0.0.1 - - [06/Oct/2025:23:40:35 +0900] "GET / HTTP/1.1" 404 808
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:40:36 +0900] "GET /jspproject/wk6/login.html HTTP/1.1" 200 726
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:42:45 +0900] "POST /jspproject/wk6/Login.jsp HTTP/1.1" 404 810
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:43:32 +0900] "GET /jspproject/wk6/login.html HTTP/1.1" 200 726
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:43:40 +0900] "POST /jspproject/wk6/login.jsp HTTP/1.1" 200 660
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:43:59 +0900] "POST /jspproject/wk6/login.jsp HTTP/1.1" 200 656
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:44:31 +0900] "GET /jspproject/wk6/login.html HTTP/1.1" 304 -
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:44:45 +0900] "POST /jspproject/wk6/login.jsp HTTP/1.1" 200 660
+0:0:0:0:0:0:0:1 - - [06/Oct/2025:23:45:09 +0900] "POST /jspproject/wk6/login.jsp HTTP/1.1" 200 656

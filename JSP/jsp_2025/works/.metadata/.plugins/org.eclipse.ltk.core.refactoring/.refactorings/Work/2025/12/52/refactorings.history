@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;Work/src/main/webapp/admin_member_delete.jsp&apos; to &apos;api_member_delete.jsp&apos;" description="Rename resource &apos;admin_member_delete.jsp&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/main/webapp/admin_member_delete.jsp" name="api_member_delete.jsp" stamp="1766731344000" updateReferences="true"/>
+</session>

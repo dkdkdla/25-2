@@ -1,0 +1,63 @@
+import java.io.IOException;
+import java.io.PrintWriter;
+import javax.servlet.ServletConfig;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * Servlet implementation class PropertyServlet2
+ */
+//web.xml에 <servlet-mapping>을 지정할 경우, @WebServlet() 애너테이션을 지정하면 충돌 발생
+@WebServlet("/PropertyServlet2")
+public class PropertyServlet2 extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+	
+	String name=null;
+
+	//@Override
+	//public void init(ServletConfig config) throws ServletException {
+		// TODO Auto-generated method stub
+		//super.init(config);
+		//name = config.getInitParameter("name2");
+	//}
+
+	/**
+	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		//response.getWriter().append("Served at: ").append(request.getContextPath());
+		doPost(request, response);
+	}
+
+	/**
+	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		//doGet(request, response);
+		//클라이언트 응답시 전달된 콘텐츠의 MIME 형식 및 캐릭터 셋 지정
+		response.setContentType("text/html;charset=UTF-8");
+		
+		//클라이언트 출력을 위한 출력 스트림 확보
+		PrintWriter out = response.getWriter();
+		
+		//화면 출력
+		out.println("<HTML><BODY><CENTER>");
+		out.println("<H2> ch13 : PropertyServlet</H2>");
+		out.println("<HR>");
+		//ServletContext 초기화 매개변수는 모든 Servlet에서도 참조 가능
+		out.println("name1 : " + getServletContext().getInitParameter("name1") + "<BR>");
+		//ServletConfig 초기화 매개변수는 특정 Servlet에서만 참조 가능
+		//그런데 이 방식으로는 동작이 안됨 --> 이유는 불명
+		//out.println("name2 : " + name + "<BR>");
+		out.println("name2 : " + getInitParameter("name2") + "<BR>");
+		out.println("name2 : " + getServletConfig().getInitParameter("name2") + "<BR>");
+		out.println("</CENTER></BODY></HTML>");
+		
+	}
+
+}

@@ -1,0 +1,81 @@
+<%@ page language="java" contentType="application/json; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.sql.*" %>
+<%@ page import="org.json.simple.*" %>
+<%
+    request.setCharacterEncoding("UTF-8");
+
+    // 🚨 안드로이드 앱에서 보내는 이름표(Key)와 똑같아야 합니다!
+    // (앱에서 "memId", "pwd", "phone", "hourlyWage" 라는 이름으로 보내주세요)
+    String memId = request.getParameter("memId");
+    String pwd = request.getParameter("pwd");       
+    String phone = request.getParameter("phone");   
+    String wageStr = request.getParameter("hourlyWage"); 
+
+    // ✅ DB 연결 정보 (WorkUser / pass 적용)
+    String dbUrl = "jdbc:sqlserver://localhost:1433;databaseName=Work;encrypt=false";
+    String dbId = "WorkUser";  
+    String dbPw = "pass";      
+
+    Connection conn = null;
+    PreparedStatement pstmt = null;
+
+    JSONObject result = new JSONObject();
+
+    try {
+        Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        conn = DriverManager.getConnection(dbUrl, dbId, dbPw);
+
+        // 동적으로 쿼리 생성
+        String sql = "UPDATE tb_member SET ";
+        boolean isFirst = true;
+
+        // 1. 비밀번호 변경 (사진 확인 결과: mem_pw)
+        if(pwd != null && !pwd.isEmpty()) {
+            sql += " mem_pw = '" + pwd + "' "; 
+            isFirst = false;
+        }
+        
+        // 2. 전화번호 변경 (사진 확인 결과: mem_phone)
+        if(phone != null && !phone.isEmpty()) {
+            if(!isFirst) sql += ", ";
+            sql += " mem_phone = '" + phone + "' ";
+            isFirst = false;
+        }
+        
+        // 3. 시급 변경 (사진 확인 결과: hourly_wage)
+        if(wageStr != null && !wageStr.isEmpty()) {
+            if(!isFirst) sql += ", ";
+            sql += " hourly_wage = " + wageStr + " ";
+        }
+
+        // 조건절 (사진 확인 결과: mem_id)
+        sql += " WHERE mem_id = '" + memId + "'";
+
+        // 변경할 게 없으면 에러 메시지
+        if(isFirst) {
+            result.put("status", "fail");
+            result.put("message", "수정할 내용이 없습니다.");
+        } else {
+            pstmt = conn.prepareStatement(sql);
+            int count = pstmt.executeUpdate();
+
+            if(count > 0) {
+                result.put("status", "success");
+                result.put("message", "정보가 수정되었습니다.");
+            } else {
+                result.put("status", "fail");
+                result.put("message", "해당 아이디를 찾을 수 없습니다.");
+            }
+        }
+
+    } catch(Exception e) {
+        e.printStackTrace();
+        result.put("status", "error");
+        result.put("message", e.getMessage());
+    } finally {
+        if(pstmt!=null) try{ pstmt.close(); } catch(Exception e){}
+        if(conn!=null) try{ conn.close(); } catch(Exception e){}
+    }
+    
+    out.print(result.toJSONString());
+%>

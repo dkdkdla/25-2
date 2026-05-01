@@ -1,0 +1,47 @@
+package jspproject.ch13;
+
+import javax.servlet.ServletContext;
+import javax.servlet.ServletContextEvent;
+import javax.servlet.ServletContextListener;
+import javax.servlet.annotation.WebListener;
+
+/**
+ * Application Lifecycle Listener implementation class TestContextListener
+ *
+ */
+@WebListener
+public class TestContextListener implements ServletContextListener {
+
+    /**
+     * Default constructor. 
+     */
+    public TestContextListener() {
+        // TODO Auto-generated method stub
+    }
+
+	/**
+     * @see ServletContextListener#contextDestroyed(ServletContextEvent)
+     */
+    public void contextDestroyed(ServletContextEvent arg0)  { 
+         // TODO Auto-generated method stub
+    	 //이 정보는 Console에서 확인할 수 있음
+    	 System.out.println("TestContextListener가 종료되었습니다.");
+    }
+
+	/**
+     * @see ServletContextListener#contextInitialized(ServletContextEvent)
+     */
+    public void contextInitialized(ServletContextEvent arg0)  { 
+         // TODO Auto-generated method stub
+    	 //ServletContext 클래스의 객체의 포인터를 구함
+    	 ServletContext context = arg0.getServletContext();
+    	 //Book 클래스의 객체 생성, 생성자를 통해 값을 부여
+    	 Book mybook = new Book("자바 웹 프로그래밍", "황회정", 20000, "한빛미디어");
+    	 //context 객체의 속성으로 설정 --> application 내장객체의 속성으로 지정
+    	 //jsp에서 표현식 혹은 표현언어로 확인 가능
+    	 context.setAttribute("book", mybook);
+    	 //진행상황 안내 --> 콘솔을 통해 확인 가능
+    	 System.out.println("TestContextListener가 초기화되었습니다.");
+    }
+	
+}

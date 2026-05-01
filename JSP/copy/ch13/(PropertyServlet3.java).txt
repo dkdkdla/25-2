@@ -1,0 +1,68 @@
+import java.io.IOException;
+import java.io.PrintWriter;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebInitParam;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+@WebServlet(
+		description = "ServletConfig 초기화 매개변수", 
+		urlPatterns = { "/PropertyServlet3" }, 
+		initParams = { 
+				@WebInitParam(name = "name3", value = "user3")
+		})
+public class PropertyServlet3 extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+       
+    /**
+     * @see HttpServlet#HttpServlet()
+     */
+    public PropertyServlet3() {
+        super();
+        // TODO Auto-generated constructor stub
+    }
+
+	/**
+	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		//response.getWriter().append("Served at: ").append(request.getContextPath());
+		doPost(request, response);
+	}
+
+	/**
+	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		//doGet(request, response);
+		//클라이언트에 응답시 전달된 콘텐츠의 MIME 형식 및 캐릭터 셋 지정
+		response.setContentType("text/html;charset=UTF-8");
+		
+		//클라이언트 출력을 위한 출력 스트림 확보
+		PrintWriter out = response.getWriter();
+		
+		//화면 출력
+		out.println("<HTML><BODY><CENTER>");
+		out.println("<H2> ch13 : PropertyServlet</H2>");
+		out.println("<HR>");
+		out.println("ServletContext 초기화 매개변수");
+		out.println("<HR>");
+		//ServletContext 초기화 매개변수는 모든 Servlet에서도 참조 가능
+		out.println("name1 : "
+			+ getServletContext().getInitParameter("name1") + "<BR>");
+		//ServletConfig 초기화 매개변수는 특정 Servlet에서만 참조 가능
+		out.println("<HR>");
+		out.println("애너테이션 기반 ServletConfig 초기화 매개변수");
+		out.println("<HR>");
+		//아래 두가지 방법 모두 사용 가능하나, 보통 66번 줄처럼 사용
+		out.println("name3 : " + getInitParameter("name3") + "<BR>");
+		out.println("name3 : " + getServletConfig().getInitParameter("name3") + "<BR>");
+		out.println("</CENTER></BODY></HTML>");
+		
+	}
+
+}

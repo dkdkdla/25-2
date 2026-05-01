@@ -1,0 +1,1 @@
+<% response.sendRedirect("ResponsePageEnd.jsp"); %>

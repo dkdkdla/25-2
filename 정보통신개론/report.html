@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>평가결과보고서</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', 'Dotum', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #fff;
+            color: #333;
+        }
+        .container {
+            max-width: 800px; /* PC에서 너무 퍼지지 않게 제한 */
+            margin: 0 auto;
+        }
+        h2 {
+            border-left: 5px solid #2d6dae; /* 파란색 포인트 바 */
+            padding-left: 10px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #333;
+        }
+        h3 {
+            font-size: 16px;
+            margin-top: 30px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: center; /* 기본 가운데 정렬 */
+        }
+        th {
+            background-color: #f9f9f9; /* 연한 회색 배경 */
+            font-weight: bold;
+            color: #555;
+            width: 20%; /* 헤더 너비 대략 고정 */
+        }
+        td {
+            text-align: left; /* 데이터는 왼쪽 정렬이 기본, 필요시 override */
+        }
+        .center-text {
+            text-align: center;
+        }
+        .score-row td {
+            text-align: center;
+            font-weight: bold;
+        }
+        /* 판정기준 테이블 스타일 */
+        .criteria-table th {
+            background-color: #eee;
+        }
+        .criteria-desc {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>평가결과보고서</h2>
+
+    <h3>교과목 정보</h3>
+    <table>
+        <tr>
+            <th>교과목명</th>
+            <td colspan="3">ASP.NET프로그래밍</td>
+        </tr>
+        <tr>
+            <th>학년/학기(강좌번호)</th>
+            <td colspan="3">2학년 / 1학기 (4309)</td>
+        </tr>
+        <tr>
+            <th>이수구분</th>
+            <td>전선</td>
+            <th>담당교수</th>
+            <td>현승엽</td>
+        </tr>
+        <tr>
+            <th>이수시간(실습)</th>
+            <td>3(2)</td>
+            <th>학점</th>
+            <td>3</td>
+        </tr>
+    </table>
+
+    <h3>평가내용</h3>
+    <table>
+        <tr>
+            <th>담당교수</th>
+            <td>현승엽</td>
+            <th>교과목명</th>
+            <td>ASP.NET프로그래밍</td>
+        </tr>
+        <tr>
+            <th>학번</th>
+            <td>42025013</td>
+            <th rowspan="2">능력단위명<br>(능력단위코드)</th>
+            <td rowspan="2"></td>
+        </tr>
+        <tr>
+            <th>이름</th>
+            <td>나인재</td>
+        </tr>
+    </table>
+
+    <table>
+        <tr style="background-color: #eee;">
+            <th>재수강여부</th>
+            <th>출석<br>확인점</th>
+            <th>점수</th>
+            <th>출석</th>
+            <th>총점</th>
+            <th>등급</th>
+        </tr>
+        <tr class="score-row">
+            <td></td>
+            <td></td>
+            <td>75</td>
+            <td>20</td>
+            <td>95</td>
+            <td>A+</td>
+        </tr>
+    </table>
+
+    <table style="margin-top: 20px;">
+        <tr>
+            <th colspan="4" style="background-color: #eee; border-bottom: none;">교과목 성취수준 판정</th>
+        </tr>
+        <tr>
+            <th>판정결과</th>
+            <th>성취수준</th>
+            <td>5</td>
+            <th>성취결과</th>
+            <td>충족</td>
+        </tr>
+    </table>
+
+    <h3>판정기준</h3>
+    <table class="criteria-table">
+        <tr>
+            <th width="15%">성취<br>수준</th>
+            <th>수행정도</th>
+            <th width="15%">평가점수</th>
+        </tr>
+        <tr>
+            <td class="center-text">5</td>
+            <td class="criteria-desc">해당 지식과 기술을 확실하게 습득하며 직무수행에 필요한 기초적 사고력과 문제 해결력을 토대로 주도적으로 완벽한 작업을 수행할 수 있다.</td>
+            <td class="center-text">90~100</td>
+        </tr>
+        <tr>
+            <td class="center-text">4</td>
+            <td class="criteria-desc">해당 지식과 기술을 습득하여 직무수행에 필요한 기술적 사고력과 문제 해결력을 토대로 작업을 수행할 수 있다.</td>
+            <td class="center-text">80~89</td>
+        </tr>
+        <tr>
+            <td class="center-text">3</td>
+            <td class="criteria-desc">해당 지식과 기술을 대부분 습득하며 직무수행에 필요한 지식과 기술을 가지고 대부분의 작업을 수행할 수 있다.</td>
+            <td class="center-text">70~79</td>
+        </tr>
+        <tr>
+            <td class="center-text">2</td>
+            <td class="criteria-desc">해당 지식과 기술을 부분적으로 습득하여 직무수행에 필요한 지식과 기술을 가지고 타인과 공동으로 작업을 수행할 수 있다.</td>
+            <td class="center-text">60~69</td>
+        </tr>
+        <tr>
+            <td class="center-text">1</td>
+            <td class="criteria-desc">해당 지식과 기술을 습득하는데 부족함이 있어 타인의 도움을 받아야만 작업을 수행할 수 있다.</td>
+            <td class="center-text">59 이하</td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>
